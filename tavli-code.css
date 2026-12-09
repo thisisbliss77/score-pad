@@ -1,0 +1,448 @@
+/* Tavli CSS, extracted from Score Pad (build of 8 Dec 2026). Pair with tavli-code.js.
+   1. Theme variables (light/dark) and the per-game tint (.themed + .t-tavli sets the Tavli hue).
+   2. Tavli-specific rules.
+   3. Shared rules Tavli relies on: buttons, the play screen's message/button rows and side column, the end-of-game summary.
+      These also serve other Score Pad games.
+   4. Animations used by the rules above.
+   Wrap the play area in an element with class="themed t-tavli" to get the Tavli colours.
+   The sideways layout rules key off classes the host sets on <html>: tvwide, tvrot, lwide (see tvOrient and the
+   layout excerpts in tavli-code.js). */
+
+/* ===== 1. Theme ===== */
+:root {
+  --bg: #f1f5f2;
+  --surface: #ffffff;
+  --sunk: #e7eeea;
+  --ink: #16211b;
+  --muted: #5a6a61;
+  --line: #d3dcd6;
+  --accent: #1d6a49;
+  --accent-ink: #ffffff;
+  --lead: #b97a12;
+  --danger: #b2372b;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1613;
+    --surface: #18221d;
+    --sunk: #202c26;
+    --ink: #e7efea;
+    --muted: #93a39a;
+    --line: #2c3a33;
+    --accent: #52c08c;
+    --accent-ink: #0b1410;
+    --lead: #e6b04a;
+    --danger: #f08273;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1613;
+  --surface: #18221d;
+  --sunk: #202c26;
+  --ink: #e7efea;
+  --muted: #93a39a;
+  --line: #2c3a33;
+  --accent: #52c08c;
+  --accent-ink: #0b1410;
+  --lead: #e6b04a;
+  --danger: #f08273;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+/* Per-game colour: each game sets a hue, and the accent, header tint and lines follow it in both themes. */
+.themed {
+  --accent: hsl(var(--h) var(--s, 55%) var(--l, 30%));
+  --sunk: hsl(var(--h) 34% 93%);
+  --line: hsl(var(--h) 18% 84%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .themed {
+    --accent: hsl(var(--h) var(--s, 55%) var(--dl, 70%));
+    --sunk: hsl(var(--h) 22% 17%);
+    --line: hsl(var(--h) 14% 26%);
+  }
+}
+:root[data-theme="dark"] .themed {
+  --accent: hsl(var(--h) var(--s, 55%) var(--dl, 70%));
+  --sunk: hsl(var(--h) 22% 17%);
+  --line: hsl(var(--h) 14% 26%);
+}
+
+/* ===== 2. Tavli ===== */
+.t-tavli {
+  --h: 22;
+  --s: 38%;
+  --l: 24%;
+}
+html.tvrot .play {
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: top left;
+  transform: translateX(100vw) rotate(90deg);
+}
+/* The board is as tall as the screen allows, but never so wide that it reaches the column beside it. */
+html.tvwide .tboard {
+  height: min(calc(var(--tvh) - 16px), calc((var(--tvw) - 270px) * 0.827));
+  width: auto;
+  max-width: none;
+}
+/* Two people: the scores stay at the top; the panel of whoever is to play sits at the bottom (the other's
+   panel is empty, so it is left out). */
+html.tvwide .pside:has(.tvside) .tvnote {
+  margin-bottom: auto;
+}
+html.tvwide .pside .tvside:not(.act) {
+  display: none;
+}
+/* The end-of-game card: its buttons come straight after the heading, so they're on screen. */
+html.tvwide .presult h3 {
+  order: -2;
+}
+html.tvwide .presult > .pbtns {
+  order: -1;
+}
+html.tvwide .tvside .pbtns {
+  min-height: 0;
+}
+/* Tavli sideways: the message line keeps its two lines' height on every screen, so the column never shifts. */
+html.tvwide .pmsg {
+  height: 2.9em;
+  display: -webkit-box;
+  overflow: hidden;
+}
+html.tvwide .tvside .pmsg {
+  height: auto;
+  -webkit-line-clamp: 3;
+}
+html.tvwide .tvside .pbtns {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+/* Two-person Tavli: each player's message and buttons face them; the far player's are upside down. */
+.tvside {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tvside.s1 {
+  transform: rotate(180deg);
+}
+.tvside .pbtns {
+  min-height: 46px;
+}
+.tvside:not(.act) .pmsg {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tdie.roll {
+    animation: tumble 0.4s ease-out;
+  }
+}
+/* Tavli board */
+.tboard {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tb-frame {
+  fill: hsl(24 38% 30%);
+}
+.tb-felt {
+  fill: hsl(38 48% 86%);
+}
+.tb-tray {
+  fill: hsl(24 34% 22%);
+}
+.tb-tgt,
+.tb-tgtf {
+  fill: hsl(48 95% 70%);
+}
+.ck {
+  stroke-width: 1.5;
+}
+.ck0 {
+  fill: #faf5e8;
+  stroke: #6d5b45;
+}
+.ck1 {
+  fill: #2a2320;
+  stroke: #0b0807;
+}
+.ckin {
+  fill: none;
+  stroke-width: 1;
+}
+.ckn {
+  font: 700 14px var(--body);
+  text-anchor: middle;
+}
+.ckn-u {
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.tb-ring {
+  fill: none;
+  stroke: hsl(48 100% 50%);
+  stroke-width: 3.5;
+  pointer-events: none;
+}
+/* Easy: a checker that can hit or pin right now glows gold. */
+.tb-glow {
+  fill: hsl(45 100% 55% / 0.45);
+  stroke: hsl(45 100% 60% / 0.7);
+  stroke-width: 3;
+  pointer-events: none;
+}
+/* Key moments replay: the better play's points. */
+.tb-mark {
+  stroke: hsl(48 100% 50%);
+  stroke-width: 4;
+  stroke-dasharray: 7 4;
+}
+/* Easy: the pip count and risk line keeps three lines' height, so nothing below it moves. */
+.tvnote.tveasy {
+  line-height: 1.35;
+  height: 4.05em;
+  overflow: hidden;
+}
+.tb-dest {
+  fill: hsl(48 100% 60% / 0.45);
+  stroke: hsl(48 100% 50%);
+  stroke-width: 3.5;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
+}
+.tb-hit {
+  touch-action: none;
+}
+.tboard {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.tvghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 3px solid hsl(48 100% 50%);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+.tb-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.tdie rect {
+  fill: #fffdf7;
+  stroke: #3a2f24;
+  stroke-width: 1.2;
+}
+.tdie circle {
+  fill: #1c1c1e;
+}
+.tdie.used {
+  opacity: 0.35;
+}
+.tdie {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tb-felt {
+    fill: hsl(30 18% 24%);
+  }
+  :root:not([data-theme="light"]) .tb-frame {
+    fill: hsl(24 30% 16%);
+  }
+  :root:not([data-theme="light"]) .ck1 {
+    stroke: #a8968a;
+  }
+}
+:root[data-theme="dark"] .tb-felt {
+  fill: hsl(30 18% 24%);
+}
+:root[data-theme="dark"] .ck1 {
+  stroke: #a8968a;
+}
+:root[data-theme="dark"] .tb-frame {
+  fill: hsl(24 30% 16%);
+}
+
+/* ===== 3. Shared ===== */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-weight: 500;
+  min-height: 40px;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn.danger {
+  color: var(--danger);
+}
+.btn.small {
+  padding: 4px 9px;
+  min-height: 30px;
+  font-size: 13px;
+}
+td.dl,
+th.dl {
+  text-align: left;
+}
+.note {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 65ch;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: border-color 0.12s;
+  }
+}
+.pmenubox .btn {
+  justify-content: flex-start;
+  min-height: 44px;
+}
+@media (max-width: 599px) {
+  html .ptitle .btn.small {
+    min-width: 42px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+.replaying .pbtns {
+  visibility: hidden;
+}
+.pmenubox .btn.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* The message keeps a fixed height so nothing below it moves: two lines (three in Xeri, whose
+   messages run longer); anything longer is cut with … (Replay has the full text). On wide screens
+   the side column has room, so it grows instead. */
+.pmsg {
+  font-weight: 600;
+  line-height: 1.45;
+  height: 2.9em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+html.lwide .pmsg {
+  height: auto;
+  min-height: 2.9em;
+  display: block;
+}
+.pwrap p.note:empty {
+  min-height: 1.45em;
+}
+.pbtns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pbtns .btn {
+  flex: 1 1 140px;
+  min-height: 46px;
+  font-size: 16px;
+}
+.pbtns:empty {
+  display: none;
+}
+.presult {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.presult h3 {
+  font-size: 18px;
+}
+.rsum {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rsum th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: right;
+  padding: 0 8px 4px;
+}
+.rsum td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+}
+.rsum td.dl {
+  text-align: left;
+  font-weight: 600;
+}
+.rsum td.rt {
+  font-weight: 700;
+  font-size: 17px;
+}
+.rsum tr.lead td.rt {
+  color: var(--accent);
+}
+.rsum td.rr {
+  color: var(--muted);
+}
+.rwhy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+}
+.rwhyh {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pwrap .pbtns:empty {
+  display: flex;
+  min-height: 46px;
+}
+.pside .pbtns .btn {
+  flex: 1 1 100%;
+}
+
+/* ===== 4. Animations ===== */
+@keyframes tumble {
+  from {
+    transform: rotate(-40deg) scale(0.7);
+    opacity: 0.3;
+  }
+}
