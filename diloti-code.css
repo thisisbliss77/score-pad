@@ -1,0 +1,577 @@
+/* Diloti CSS, extracted from Score Pad (build of 8 Dec 2026). Pair with diloti-code.js.
+   1. Theme variables (light/dark) and the per-game tint (.themed + .t-diloti sets the Diloti hue).
+   2. Diloti-specific rules.
+   3. Shared rules Diloti relies on: cards, hand, piles, seat chips, buttons row.
+      These also serve other Score Pad games.
+   4. Animations used by the rules above.
+   Wrap the play area in an element with class="themed t-diloti" to get the Diloti colours. */
+
+/* ===== 1. Theme ===== */
+:root {
+  --bg: #f1f5f2;
+  --surface: #ffffff;
+  --sunk: #e7eeea;
+  --ink: #16211b;
+  --muted: #5a6a61;
+  --line: #d3dcd6;
+  --accent: #1d6a49;
+  --accent-ink: #ffffff;
+  --lead: #b97a12;
+  --danger: #b2372b;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1613;
+    --surface: #18221d;
+    --sunk: #202c26;
+    --ink: #e7efea;
+    --muted: #93a39a;
+    --line: #2c3a33;
+    --accent: #52c08c;
+    --accent-ink: #0b1410;
+    --lead: #e6b04a;
+    --danger: #f08273;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1613;
+  --surface: #18221d;
+  --sunk: #202c26;
+  --ink: #e7efea;
+  --muted: #93a39a;
+  --line: #2c3a33;
+  --accent: #52c08c;
+  --accent-ink: #0b1410;
+  --lead: #e6b04a;
+  --danger: #f08273;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+/* Per-game colour: each game sets a hue, and the accent, header tint and lines follow it in both themes. */
+.themed {
+  --accent: hsl(var(--h) var(--s, 55%) var(--l, 30%));
+  --sunk: hsl(var(--h) 34% 93%);
+  --line: hsl(var(--h) 18% 84%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .themed {
+    --accent: hsl(var(--h) var(--s, 55%) var(--dl, 70%));
+    --sunk: hsl(var(--h) 22% 17%);
+    --line: hsl(var(--h) 14% 26%);
+  }
+}
+:root[data-theme="dark"] .themed {
+  --accent: hsl(var(--h) var(--s, 55%) var(--dl, 70%));
+  --sunk: hsl(var(--h) 22% 17%);
+  --line: hsl(var(--h) 14% 26%);
+}
+
+/* ===== 2. Diloti ===== */
+.t-diloti {
+  --h: 72;
+  --s: 40%;
+  --l: 27%;
+}
+.dtable .dbuild .card {
+  width: 38px;
+  height: 54px;
+}
+.dbuild {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+
+/* ===== 3. Shared ===== */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-weight: 500;
+  min-height: 40px;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn.danger {
+  color: var(--danger);
+}
+.btn.small {
+  padding: 4px 9px;
+  min-height: 30px;
+  font-size: 13px;
+}
+.sheet {
+  overflow-x: auto;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+td.dl,
+th.dl {
+  text-align: left;
+}
+.note {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 65ch;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: border-color 0.12s;
+  }
+}
+.pmenubox .btn {
+  justify-content: flex-start;
+  min-height: 44px;
+}
+/* On phones the buttons beside the title show just their icons, so the title keeps its line. */
+.hand button.card:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 2px;
+}
+@media (max-width: 599px) {
+  html .ptitle .btn.small {
+    min-width: 42px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+.replaying .pbtns {
+  visibility: hidden;
+}
+.pmenubox .btn.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pwrap p.note:empty {
+  min-height: 1.45em;
+}
+.pbtns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pbtns .btn {
+  flex: 1 1 140px;
+  min-height: 46px;
+  font-size: 16px;
+}
+.pbtns:empty {
+  display: none;
+}
+.pempty {
+  color: var(--muted);
+  font-size: 13px;
+}
+.presult .sheet {
+  width: 100%;
+}
+.rtable {
+  width: 100%;
+}
+.rtable tr.rt td {
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom: 0;
+}
+.rtable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.hand .card.xbetter {
+  box-shadow:
+    0 0 0 3px #2e9d5b,
+    0 0 12px 3px rgba(46, 157, 91, 0.55);
+  transform: translateY(-6px);
+}
+.hand .card.xglow {
+  box-shadow:
+    0 0 0 3px #f2c230,
+    0 0 14px 4px rgba(242, 194, 48, 0.7);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hand .card.xglow {
+    animation: xglow 1.2s ease-in-out infinite alternate;
+  }
+}
+/* Cards keep a light face in both themes, like real ones. */
+.card {
+  width: 48px;
+  height: 70px;
+  flex: none;
+  border-radius: 7px;
+  background: #fffdf7;
+  color: #1c1c1e;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 5px 6px;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+}
+.card .cr {
+  font-size: 17px;
+  letter-spacing: -0.06em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 13px;
+}
+.card .cr small {
+  font-size: 14px;
+  margin-top: 1px;
+  letter-spacing: 0;
+}
+.card .cs {
+  font-size: 23px;
+  align-self: flex-end;
+}
+.card.red {
+  color: #c22d2d;
+}
+.card.ghostcard {
+  background: transparent;
+  border: 1px dashed var(--line);
+  box-shadow: none;
+}
+button.card {
+  cursor: pointer;
+}
+button.card:disabled {
+  cursor: default;
+}
+button.card.can {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.cards {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.hand {
+  min-height: 112px;
+  padding-top: 4px;
+}
+.xtable {
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.seat .si {
+  height: 2.6em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pwrap .pbtns:empty {
+  display: flex;
+  min-height: 46px;
+}
+.dtable {
+  min-height: 154px;
+  align-content: flex-start;
+}
+.dtable .card {
+  width: 42px;
+  height: 62px;
+  padding: 4px 5px;
+}
+.dtable .card .cr {
+  font-size: 16px;
+}
+.dtable .card .cs {
+  font-size: 19px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button.card:not(:disabled) {
+    transition: transform 0.12s;
+  }
+  button.card:not(:disabled):hover {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 380px) {
+  .card {
+    width: 44px;
+    height: 64px;
+  }
+}
+.seatrow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seat {
+  flex: 1 1 100px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.seat.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.seat .sn {
+  font-weight: 600;
+  font-size: 13px;
+}
+.seat.on .sn {
+  color: var(--accent);
+}
+.seat .si {
+  font-size: 12px;
+  color: var(--muted);
+}
+.card.picked {
+  transform: translateY(-8px);
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.pside .pbtns .btn {
+  flex: 1 1 100%;
+}
+/* Hands where you pick cards first: room for a picked card to rise. */
+.hand.sel {
+  padding-top: 12px;
+}
+.hand.cards > .card {
+  margin-top: 0; /* (overrides the old 8px gap above hand cards; the hand's own padding gives room to rise) */
+}
+.hand > .card {
+  zoom: 1.4;
+}
+.ggrid:not(.small) button.card {
+  zoom: 1.4;
+}
+@media (max-width: 380px) {
+  .ggrid:not(.small) button.card {
+    zoom: 1.3;
+  }
+}
+/* Cards on the table (tricks, the stock and discards, the table in Xeri and Diloti) match your hand. */
+.trick .card,
+.piles .card,
+.dtable .card {
+  zoom: 1.4;
+}
+.mcards .card {
+  zoom: 1.25;
+}
+.hand .card {
+  margin-top: 8px;
+}
+.mcards {
+  display: flex;
+}
+.mcards .card {
+  width: 38px;
+  height: 54px;
+  padding: 3px 4px;
+}
+.mcards .card + .card {
+  margin-left: -16px;
+}
+.mcards .card .cr {
+  font-size: 14px;
+}
+.mcards .card .cr small {
+  font-size: 11px;
+}
+.mcards .card .cs {
+  font-size: 16px;
+}
+.ggrid button.card {
+  width: 54px;
+  height: 76px;
+}
+/* Tall enough for a build (cards with a label under them), so the first build doesn't push the screen down.
+   On phones, room for two rows of table cards from the start, so a second row doesn't push it either. */
+.dtable {
+  min-height: 96px;
+  align-items: center;
+}
+@media (max-width: 599px) {
+  .pwrap .dtable {
+    min-height: 200px;
+    align-content: center;
+  }
+}
+/* The empty place left in your hand until the new card arrives. */
+.hand > .card.handgap {
+  background: transparent;
+  border: 2px dashed var(--line);
+  box-shadow: none;
+}
+.takenall > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.tkp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.tkp .ml {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tkcards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.tkcards .card {
+  width: 30px;
+  height: 42px;
+  padding: 3px;
+  font-size: 12px;
+}
+.tkcards .card .cs {
+  display: none;
+}
+.tkcards .card {
+  position: relative;
+}
+.tkcards .card.xeri {
+  box-shadow: 0 0 0 2px var(--lead);
+}
+/* Point badge in the corner of a card worth points; the key at the top uses the same marks. */
+.tkpt {
+  display: inline-grid;
+  place-items: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tkcards .card .tkpt {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+}
+.tkx {
+  display: inline-block;
+  width: 12px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 2px var(--lead);
+  vertical-align: -3px;
+  margin: 0 2px;
+}
+.tkkey {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.card .jk {
+  color: #6a3fb5;
+  display: flex;
+}
+.card .cr.jk .jst {
+  width: 18px;
+  height: 18px;
+}
+.card .cs.jk .jst {
+  width: 30px;
+  height: 30px;
+}
+.mcards .card .cs.jk .jst {
+  width: 18px;
+  height: 18px;
+}
+.card.off {
+  cursor: default;
+}
+.card.newcard {
+  box-shadow:
+    0 0 0 3px #3a8ee6,
+    0 0 14px rgba(58, 142, 230, 0.55);
+}
+.card.newcard.picked {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 14px rgba(58, 142, 230, 0.7);
+}
+.hand .card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.card.hinted {
+  box-shadow:
+    0 0 0 3px var(--lead),
+    0 1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+@media (max-width: 380px) {
+  .ggrid button.card {
+    width: 50px;
+    height: 70px;
+  }
+  .mcards .card {
+    width: 34px;
+  }
+}
+
+/* ===== 4. Animations ===== */
+@keyframes xglow {
+  from {
+    box-shadow:
+      0 0 0 3px #f2c230,
+      0 0 6px 1px rgba(242, 194, 48, 0.5);
+  }
+  to {
+    box-shadow:
+      0 0 0 3px #f2c230,
+      0 0 18px 6px rgba(242, 194, 48, 0.85);
+  }
+}
