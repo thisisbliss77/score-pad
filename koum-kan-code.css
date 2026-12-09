@@ -1,0 +1,1001 @@
+/* Koum Kan CSS, extracted from Score Pad (build of 8 Dec 2026). Pair with koum-kan-code.js.
+   1. Theme variables (light/dark) and the per-game tint (.themed + .t-kumkan sets the Koum Kan hue).
+   2. Koum Kan-specific rules (kk*, kmeld, joker badge).
+   3. Shared rules Koum Kan relies on: cards, jokers, hand, piles, melds, seat chips, buttons row.
+      These also serve other Score Pad games; selectors that mention other games can be dropped.
+   Wrap the play area in an element with class="themed t-kumkan" to get the Koum Kan colours. */
+
+/* ===== 1. Theme ===== */
+:root {
+  --bg: #f1f5f2;
+  --surface: #ffffff;
+  --sunk: #e7eeea;
+  --ink: #16211b;
+  --muted: #5a6a61;
+  --line: #d3dcd6;
+  --accent: #1d6a49;
+  --accent-ink: #ffffff;
+  --lead: #b97a12;
+  --danger: #b2372b;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1613;
+    --surface: #18221d;
+    --sunk: #202c26;
+    --ink: #e7efea;
+    --muted: #93a39a;
+    --line: #2c3a33;
+    --accent: #52c08c;
+    --accent-ink: #0b1410;
+    --lead: #e6b04a;
+    --danger: #f08273;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1613;
+  --surface: #18221d;
+  --sunk: #202c26;
+  --ink: #e7efea;
+  --muted: #93a39a;
+  --line: #2c3a33;
+  --accent: #52c08c;
+  --accent-ink: #0b1410;
+  --lead: #e6b04a;
+  --danger: #f08273;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+/* Per-game colour: each game sets a hue, and the accent, header tint and lines follow it in both themes. */
+.themed {
+  --accent: hsl(var(--h) var(--s, 55%) var(--l, 30%));
+  --sunk: hsl(var(--h) 34% 93%);
+  --line: hsl(var(--h) 18% 84%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .themed {
+    --accent: hsl(var(--h) var(--s, 55%) var(--dl, 70%));
+    --sunk: hsl(var(--h) 22% 17%);
+    --line: hsl(var(--h) 14% 26%);
+  }
+}
+:root[data-theme="dark"] .themed {
+  --accent: hsl(var(--h) var(--s, 55%) var(--dl, 70%));
+  --sunk: hsl(var(--h) 22% 17%);
+  --line: hsl(var(--h) 14% 26%);
+}
+
+/* ===== 2. Koum Kan ===== */
+.t-kumkan {
+  --h: 338;
+  --s: 52%;
+  --l: 28%;
+}
+/* Xeri: unseen-card tracker, the xeri glow and the xeri burst. */
+.kktrack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--muted);
+  min-height: 1.45em;
+}
+.kktrack b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.kktrack .muted {
+  opacity: 0.8;
+}
+.pside .kklog {
+  max-height: 320px;
+}
+/* A very long Koum Kan run (10 cards or more) overlaps more, so it still fits a small phone. */
+.kmeld.long .mcards .card + .card {
+  margin-left: -22px;
+}
+.kkpop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.kkpopbox {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 16px;
+  width: min(100%, 460px);
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kkopt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--sunk);
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+.kkopt:hover,
+.kkopt:focus-visible {
+  border-color: var(--accent);
+}
+/* Cards in the joker pop-up look like ordinary cards, just bigger; the joker is outlined. */
+.kkbig {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.kkbig .card {
+  width: 58px;
+  height: 84px;
+  padding: 5px 6px;
+}
+.kkbig .card .cr {
+  font-size: 22px;
+}
+.kkbig .card .cs {
+  font-size: 30px;
+}
+.kkbig .card {
+  position: relative;
+}
+.kkbig .card.kj {
+  background: #fffdf7;
+  border-color: rgba(0, 0, 0, 0.2);
+  color: #1c1c1e;
+  box-shadow: 0 0 0 3px var(--lead);
+}
+.kkbig .card.kj.red,
+.kkbig .card.kj .cs {
+  color: inherit;
+}
+.kkbig .card.kj.red {
+  color: #c22d2d;
+}
+.kkbig .jkb {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 18px;
+  height: 18px;
+  color: #6a3fb5;
+  display: flex;
+}
+.kkbig .jkb .jst {
+  width: 18px;
+  height: 18px;
+}
+.kklab {
+  font-weight: 600;
+}
+.kklogbar {
+  display: flex;
+  justify-content: flex-end;
+}
+.kklog {
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+.kklog h4 {
+  margin: 4px 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.kklog ol {
+  margin: 0 0 6px;
+  padding-left: 22px;
+}
+.card.kj .cs.jk .jst {
+  width: 16px;
+  height: 16px;
+}
+.kkgroup {
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kkgroup .ml {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.kkmelds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.kmeld {
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 2px;
+}
+.kmeld:hover,
+.kmeld:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.card.kj {
+  background: #fff6e0;
+  border-color: #c99a2e;
+  box-shadow: inset 0 0 0 2px #e8c25a;
+}
+.card.kj .cs {
+  color: #b8860b;
+}
+.kkch {
+  flex-direction: column;
+}
+.kkch .btn {
+  text-align: left;
+}
+.kkm {
+  color: var(--danger);
+  margin-left: 2px;
+}
+.kkpanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kkhead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kkhead span:first-child {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.kkhead b {
+  font-family: var(--display);
+  font-size: 18px;
+}
+.kkrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.kkn {
+  font-weight: 600;
+}
+.kkn b {
+  color: var(--danger);
+  margin-left: 4px;
+}
+.kks {
+  font-size: 12px;
+  color: var(--muted);
+  flex: 1;
+}
+
+
+/* ===== 3. Shared ===== */
+/* On phones the buttons beside the title show just their icons, so the title keeps its line. */
+.hand button.card:focus-visible,
+.hand button.tile:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 2px;
+}
+/* Learn: in the practice deal the cards the lesson doesn't ask for are dimmed. */
+.hand > .card.xlock {
+  opacity: 0.45;
+}
+.handhidden .hand > *,
+.handhidden .dhand > * {
+  pointer-events: none;
+}
+.handhidden .hand > .card {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 4px, var(--sunk) 4px 8px);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+.handhidden .hand > .card > *,
+.handhidden .dhand > * > * {
+  visibility: hidden;
+}
+.replaying .pbtns,
+.replaying .bids {
+  visibility: hidden;
+}
+.pbtns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pbtns .btn {
+  flex: 1 1 140px;
+  min-height: 46px;
+  font-size: 16px;
+}
+.pbtns:empty {
+  display: none;
+}
+.pempty {
+  color: var(--muted);
+  font-size: 13px;
+}
+html.tvwide .presult > .pbtns {
+  order: -1;
+}
+html.tvwide .tvside .pbtns {
+  min-height: 0;
+}
+html.tvwide .tvside .pbtns {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.tvside .pbtns {
+  min-height: 46px;
+}
+.pilebtn.xbetter .card {
+  box-shadow:
+    0 0 0 3px #2e9d5b,
+    0 0 12px 3px rgba(46, 157, 91, 0.55);
+}
+.hand .card.xbetter {
+  box-shadow:
+    0 0 0 3px #2e9d5b,
+    0 0 12px 3px rgba(46, 157, 91, 0.55);
+  transform: translateY(-6px);
+}
+.hand .card.xglow {
+  box-shadow:
+    0 0 0 3px #f2c230,
+    0 0 14px 4px rgba(242, 194, 48, 0.7);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hand .card.xglow {
+    animation: xglow 1.2s ease-in-out infinite alternate;
+  }
+}
+/* Cards keep a light face in both themes, like real ones. */
+.card {
+  width: 48px;
+  height: 70px;
+  flex: none;
+  border-radius: 7px;
+  background: #fffdf7;
+  color: #1c1c1e;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 5px 6px;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+}
+.card .cr {
+  font-size: 17px;
+  letter-spacing: -0.06em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 13px;
+}
+.card .cr small {
+  font-size: 14px;
+  margin-top: 1px;
+  letter-spacing: 0;
+}
+.card .cs {
+  font-size: 23px;
+  align-self: flex-end;
+}
+.card.red {
+  color: #c22d2d;
+}
+.card.back {
+  background: repeating-linear-gradient(135deg, var(--accent) 0 4px, var(--sunk) 4px 8px);
+  border-color: var(--accent);
+}
+.card.ghostcard {
+  background: transparent;
+  border: 1px dashed var(--line);
+  box-shadow: none;
+}
+.card.mini {
+  width: 24px;
+  height: 34px;
+  padding: 0;
+  border-radius: 4px;
+}
+.cards {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.hand {
+  min-height: 112px;
+  padding-top: 4px;
+}
+.backs .card + .card {
+  margin-left: -10px;
+}
+.seat .si {
+  height: 2.6em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pwrap .pbtns:empty {
+  display: flex;
+  min-height: 46px;
+}
+.train .ml {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+.dtable .card {
+  width: 42px;
+  height: 62px;
+  padding: 4px 5px;
+}
+.dtable .card .cr {
+  font-size: 16px;
+}
+.dtable .card .cs {
+  font-size: 19px;
+}
+.dtable .dbuild .card {
+  width: 38px;
+  height: 54px;
+}
+.pegseq .mcards .card {
+  width: 44px;
+  height: 64px;
+}
+.pegseq .mcards .card + .card {
+  margin-left: -24px;
+}
+/* Six or more cards in the pegging run overlap more, so the run stays on one line on a phone. */
+.pegseq.tight .mcards .card + .card {
+  margin-left: -32px;
+}
+.deckstack .card + .card {
+  margin-left: -30px;
+}
+/* Xeri cards fan out above the counter, upright and 17px apart: each card may cover the suit of the
+   one behind it, but never its rank (even a 10), and they sit high enough that the counter never does. */
+.tstack .card.peek {
+  position: absolute;
+  left: 0;
+  bottom: 22px;
+  width: 34px;
+  height: 46px;
+  padding: 3px 2px;
+}
+.tstack .card.peek .cr {
+  letter-spacing: -1.5px;
+}
+.tstack .card.peek:nth-child(2) {
+  left: 17px;
+}
+.tstack .card.peek:nth-child(3) {
+  left: 34px;
+}
+.tstack .card.peek:nth-child(n + 4) {
+  left: 51px;
+}
+.tstack .card.peek .cr {
+  font-size: 15px;
+}
+.tstack .card.peek .cs {
+  display: none;
+}
+.pile .card + .card {
+  margin-left: -23px;
+}
+.pile .card.new {
+  box-shadow:
+    0 0 0 3px var(--lead),
+    0 2px 6px rgba(0, 0, 0, 0.25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pile .card.new {
+    animation: drop 0.25s ease-out;
+  }
+  .pile.taking .card,
+  .pile.taking .buried {
+    animation: take 0.45s ease-in 2.7s forwards;
+  }
+  .pile.taking.takenow .card,
+  .pile.taking.takenow .buried {
+    animation: take 0.45s ease-in forwards;
+  }
+  .pile.to-me .card {
+    --dy: 70px;
+  }
+  .pile.to-cpu .card {
+    --dy: -70px;
+  }
+}
+@media (max-width: 380px) {
+  .card {
+    width: 44px;
+    height: 64px;
+  }
+}
+.seatrow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seat {
+  flex: 1 1 100px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.seat.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.seat .sn {
+  font-weight: 600;
+  font-size: 13px;
+}
+.seat.on .sn {
+  color: var(--accent);
+}
+.seat .si {
+  font-size: 12px;
+  color: var(--muted);
+}
+.trick .pempty.tlead {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tslot.win .card {
+  box-shadow:
+    0 0 0 3px var(--lead),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.card.picked {
+  transform: translateY(-8px);
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+}
+.pside .pbtns .btn {
+  flex: 1 1 100%;
+}
+/* Melds sit side by side in the wider table column instead of one per row. */
+html.lwide .pmain .melds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.rc .seat {
+  flex: 1 1 auto;
+}
+.rc-t .seat {
+  max-width: 220px;
+}
+/* Your hand is drawn 40% larger; fitHands spreads a long hand evenly over extra rows. */
+/* Rows of a wrapped hand sit just apart; the padding on top leaves room for a picked card to rise. */
+.hand:not(.dhand) {
+  row-gap: 3px;
+  min-height: 0;
+  padding-top: 4px;
+}
+/* Hands where you pick cards first: room for a picked card to rise. */
+.hand.sel {
+  padding-top: 12px;
+}
+.hand.cards > .card {
+  margin-top: 0; /* (overrides the old 8px gap above hand cards; the hand's own padding gives room to rise) */
+}
+.hand > .card {
+  zoom: 1.4;
+}
+/* Cards on the table (tricks, the stock and discards, the table in Xeri and Diloti) match your hand. */
+.trick .card,
+.piles .card,
+.pile .card,
+.pile .buried,
+.deckstack .card,
+.deckbox > .ghostcard,
+.dtable .card {
+  zoom: 1.4;
+}
+.mcards .card {
+  zoom: 1.25;
+}
+.hand .card {
+  margin-top: 8px;
+}
+.card.joker {
+  color: #6a3fb5;
+}
+.card.star {
+  color: #b58400;
+}
+.card.wiz {
+  background: #2b2350;
+  color: #f3d36b;
+  border-color: #2b2350;
+}
+.card.jest {
+  background: #e9e3f7;
+  color: #5b4c86;
+}
+.card.pc {
+  color: #fff;
+  border: 0;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.card.pc .cr {
+  font-size: 22px;
+  margin: auto;
+}
+.card.pc .cs {
+  display: none;
+}
+.pilebtn {
+  background: none;
+  border: 0;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  border-radius: 10px;
+}
+button.pilebtn:not(:disabled) .card {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.melds {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.meld {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px;
+  overflow-x: auto;
+}
+.meld[data-pa] {
+  cursor: pointer;
+}
+.meld.dead {
+  opacity: 0.75;
+}
+.meld .ml,
+.pilespread .ml {
+  font-size: 12px;
+  color: var(--muted);
+  flex: none;
+  max-width: 40%;
+}
+.pilespread .ml {
+  max-width: none;
+}
+.mcards {
+  display: flex;
+}
+.mcards .card {
+  width: 38px;
+  height: 54px;
+  padding: 3px 4px;
+}
+.mcards .card + .card {
+  margin-left: -16px;
+}
+/* A very long Koum Kan run (10 cards or more) overlaps more, so it still fits a small phone. */
+.kmeld.long .mcards .card + .card {
+  margin-left: -22px;
+}
+.mcards .card .cr {
+  font-size: 14px;
+}
+.mcards .card .cr small {
+  font-size: 11px;
+}
+.mcards .card .cs {
+  font-size: 16px;
+}
+.train .ml {
+  font-size: 12px;
+  color: var(--muted);
+}
+.card.lcc {
+  background: radial-gradient(ellipse 70% 60% at 50% 52%, #fff 0 30%, var(--lcl) 62%, var(--lcb) 100%);
+  border: 2px solid var(--lcb);
+  color: var(--lcd);
+  padding: 3px 5px;
+  justify-content: flex-start;
+  text-shadow: none;
+}
+.card.lcc .cr {
+  font-size: 16px;
+  line-height: 1;
+  margin: 0;
+}
+.card.lcc .cs {
+  display: block;
+  align-self: center;
+  margin-top: 4px;
+  font-size: 24px;
+  opacity: 0.45;
+}
+.card.lcc.under .cs {
+  visibility: hidden;
+}
+.card.lcc .hs {
+  width: 1.05em;
+  height: 1.05em;
+  display: block;
+}
+.card.lcc .cs .hs {
+  width: 30px;
+  height: 30px;
+  opacity: 1.4;
+}
+.pbtns .pspace {
+  flex: 1 1 140px;
+}
+.card.lcback {
+  background: radial-gradient(ellipse 70% 60% at 50% 52%, #a88763 0 18%, #6b4b31 62%, #3f2a1b 100%);
+  border: 2px solid #3f2a1b;
+  display: grid;
+  place-items: center;
+  /* the card's own column layout would otherwise push the symbol into the top-left corner */
+  justify-content: center;
+  align-content: center;
+  padding: 0;
+  color: #f3e6d4;
+}
+/* The empty place left in your hand until the new card arrives. */
+.hand > .card.handgap {
+  background: transparent;
+  border: 2px dashed var(--line);
+  box-shadow: none;
+}
+.lchandrow > .hand {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  column-gap: 4px; /* lets four cards sit beside the deck on a phone, so 8 cards take two rows */
+}
+.lchandrow > .hand.sel ~ .lcdeckwrap {
+  padding-top: 9px;
+}
+/* The Lost Cities deck is the same size as the cards in your hand. */
+.lcdeck .card.lcback {
+  zoom: 1.4;
+}
+.card.lcback svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.tkp .ml {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tkcards .card {
+  width: 30px;
+  height: 42px;
+  padding: 3px;
+  font-size: 12px;
+}
+.tkcards .card .cs {
+  display: none;
+}
+.tkcards .card {
+  position: relative;
+}
+.tkcards .card.xeri {
+  box-shadow: 0 0 0 2px var(--lead);
+}
+.tkcards .card .tkpt {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+}
+.kkbig .card {
+  width: 58px;
+  height: 84px;
+  padding: 5px 6px;
+}
+.kkbig .card .cr {
+  font-size: 22px;
+}
+.kkbig .card .cs {
+  font-size: 30px;
+}
+.kkbig .card {
+  position: relative;
+}
+.kkbig .card.kj {
+  background: #fffdf7;
+  border-color: rgba(0, 0, 0, 0.2);
+  color: #1c1c1e;
+  box-shadow: 0 0 0 3px var(--lead);
+}
+.kkbig .card.kj.red,
+.kkbig .card.kj .cs {
+  color: inherit;
+}
+.kkbig .card.kj.red {
+  color: #c22d2d;
+}
+.kkbig .jkb .jst {
+  width: 18px;
+  height: 18px;
+}
+.card .jk {
+  color: #6a3fb5;
+  display: flex;
+}
+.card .cr.jk .jst {
+  width: 18px;
+  height: 18px;
+}
+.card .cs.jk .jst {
+  width: 30px;
+  height: 30px;
+}
+.card.kj .cs.jk .jst {
+  width: 16px;
+  height: 16px;
+}
+.card.jest .jk {
+  color: #5b4c86;
+}
+.mcards .card .cs.jk .jst {
+  width: 18px;
+  height: 18px;
+}
+.card.off {
+  cursor: default;
+}
+.card.newcard,
+.dom[data-new] {
+  box-shadow:
+    0 0 0 3px #3a8ee6,
+    0 0 14px rgba(58, 142, 230, 0.55);
+}
+.card.newcard.picked {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 14px rgba(58, 142, 230, 0.7);
+}
+.card.dragging {
+  opacity: 0.25;
+}
+.card.lift {
+  transform: translateY(-6px) scale(1.04);
+}
+.card.ghost {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  transform: rotate(-3deg) scale(1.06);
+}
+.hand .card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.kkgroup .ml {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.card.kj {
+  background: #fff6e0;
+  border-color: #c99a2e;
+  box-shadow: inset 0 0 0 2px #e8c25a;
+}
+.card.kj .cs {
+  color: #b8860b;
+}
+.card.hinted,
+.die.hinted,
+.dom[data-hint] {
+  box-shadow:
+    0 0 0 3px var(--lead),
+    0 1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yourturn .hand,
+  .yourturn .dice,
+  .yourturn .tboard,
+  .yourturn .dhand,
+  .yourturn .ggrid:not(.small) {
+    animation: myturn 0.9s ease-out;
+    border-radius: 10px;
+  }
+}
+.card.mini .cr,
+.card.mini .cs {
+  display: none;
+}
+.ggrid .card.mini {
+  width: 22px;
+  height: 30px;
+  padding: 1px 2px;
+}
+.ggrid .card.mini .cr {
+  display: block;
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+}
+.ggrid .card.mini .cr.jk .jst {
+  width: 14px;
+  height: 14px;
+}
+.ggrid .card.mini .cr small {
+  display: none;
+}
+@media (max-width: 380px) {
+  .mcards .card {
+    width: 34px;
+  }
+}
